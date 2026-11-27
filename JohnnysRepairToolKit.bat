@@ -12,14 +12,14 @@ if %errorLevel% neq 0 (
 :: Ensure script directory is set
 cd /d "%~dp0"
 
-mode con: cols=95 lines=37
+mode con: cols=95 lines=43
 title Johnny's Windows Repair Tool
 color F1
 
 :: ===============================================================================
 :: VERSION SETTING (YYYY.MM.DD)
 :: ===============================================================================
-set "REV_DATE=2026.09.27"
+set "REV_DATE=2026.11.26"
 
 :: Convert YYYY.MM.DD to "Month DD YYYY"
 for /f "tokens=1-3 delims=." %%a in ("%REV_DATE%") do (
@@ -100,8 +100,14 @@ echo 21. Advanced Recovery               - Opens Windows Recovery Settings app
 echo 22. Windows Update                  - Opens Windows Update Settings app
 echo 23. WinGet: Update All Apps         - Updates all installed software packages
 echo 24. WinGet: Search and Install      - Finds and installs apps
-echo 25. Export Installed Drivers List   - Saves driver details to Temp CSV
+echo 25. Export Installed Drivers List   - Saves driver details to Temp CSVs
 echo 26. Generate Full Repair Report     - Saves detailed diagnostic logs to Desktop
+echo 27. Show Saved Wi-Fi Profiles       - Displays saved Wi-Fi networks and passwords
+echo 28. Reset TCP/IP Stack              - Restores default Internet Protocol settings
+echo 29. Drive Hardware Health Check     - Checks health, media type, and status
+echo 30. Open Event Viewer               - Launches Windows Event Viewer log reader
+echo 99. Reboot Now                      - Restarts the computer immediately
+echo 100. Shutdown Now                   - Shuts down the computer immediately
 echo  Q. Exit                            - Close the toolkit
 echo ===============================================================================
 set /p n=Select an option: 
@@ -132,6 +138,12 @@ if "%n%"=="23" goto RUN_WINGET_UPDATE
 if "%n%"=="24" goto RUN_WINGET_SEARCH
 if "%n%"=="25" goto RUN_DRIVERQUERY
 if "%n%"=="26" goto REPORT
+if "%n%"=="27" goto RUN_WIFI_PROFILES
+if "%n%"=="28" goto RUN_IP_RESET
+if "%n%"=="29" goto RUN_SMART_CHECK
+if "%n%"=="30" start "" eventvwr.msc & goto MENU
+if "%n%"=="99" goto RUN_REBOOT
+if "%n%"=="100" goto RUN_SHUTDOWN
 if /i "%n%"=="Q" exit
 goto MENU
 
@@ -265,7 +277,8 @@ goto MENU
 cls
 echo Exporting driver information to CSV...
 driverquery /FO CSV > C:\Windows\Temp\drivers_1.csv
-echo Export complete! Saved to C:\Windows\Temp\drivers_1.csv
+driverquery /FO CSV > C:\Windows\Temp\drivers_2.csv
+echo Export complete! Saved to C:\Windows\Temp\drivers_1.csv and drivers_2.csv
 start "" "C:\Windows\Temp"
 pause
 goto MENU
@@ -300,3 +313,45 @@ echo Done! Reports saved to Desktop.
 start "" "%R%"
 pause
 goto MENU
+
+:RUN_WIFI_PROFILES
+cls
+echo Listing saved Wi-Fi networks...
+echo.
+netsh wlan show profiles
+echo.
+set /p wname=Enter Wi-Fi network name to show password (leave blank to skip): 
+if "%wname%"=="" goto MENU
+cls
+netsh wlan show profile name="%wname%" key=clear
+pause
+goto MENU
+
+:RUN_IP_RESET
+cls
+echo Resetting TCP/IP Stack...
+netsh int ip reset
+echo.
+echo TCP/IP reset complete. Please restart your PC to finalize.
+pause
+goto MENU
+
+:RUN_SMART_CHECK
+cls
+echo Querying Drive Hardware Health...
+echo.
+powershell -Command "Get-PhysicalDisk | Select-Object FriendlyName, MediaType, OperationalStatus, HealthStatus | Format-Table -AutoSize"
+pause
+goto MENU
+
+:RUN_REBOOT
+cls
+echo Restarting PC in 5 seconds...
+shutdown /r /t 5
+exit
+
+:RUN_SHUTDOWN
+cls
+echo Shutting down PC in 5 seconds...
+shutdown /s /t 5
+exit
