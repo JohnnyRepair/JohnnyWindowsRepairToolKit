@@ -12,14 +12,14 @@ if %errorLevel% neq 0 (
 :: Ensure script directory is set
 cd /d "%~dp0"
 
-mode con: cols=95 lines=43
+mode con: cols=95 lines=44
 title Johnny's Windows Repair Tool
 color F1
 
 :: ===============================================================================
 :: VERSION SETTING (YYYY.MM.DD)
 :: ===============================================================================
-set "REV_DATE=2026.11.26"
+set "REV_DATE=2026.11.28"
 
 :: Convert YYYY.MM.DD to "Month DD YYYY"
 for /f "tokens=1-3 delims=." %%a in ("%REV_DATE%") do (
@@ -106,6 +106,7 @@ echo 27. Show Saved Wi-Fi Profiles       - Displays saved Wi-Fi networks and pas
 echo 28. Reset TCP/IP Stack              - Restores default Internet Protocol settings
 echo 29. Drive Hardware Health Check     - Checks health, media type, and status
 echo 30. Open Event Viewer               - Launches Windows Event Viewer log reader
+echo 88. Chris Titus Windows Utility     - Launches WinUtil tweaks and app installer
 echo 99. Reboot Now                      - Restarts the computer immediately
 echo 100. Shutdown Now                   - Shuts down the computer immediately
 echo  Q. Exit                            - Close the toolkit
@@ -142,6 +143,7 @@ if "%n%"=="27" goto RUN_WIFI_PROFILES
 if "%n%"=="28" goto RUN_IP_RESET
 if "%n%"=="29" goto RUN_SMART_CHECK
 if "%n%"=="30" start "" eventvwr.msc & goto MENU
+if "%n%"=="88" goto RUN_CTT
 if "%n%"=="99" goto RUN_REBOOT
 if "%n%"=="100" goto RUN_SHUTDOWN
 if /i "%n%"=="Q" exit
@@ -341,6 +343,13 @@ cls
 echo Querying Drive Hardware Health...
 echo.
 powershell -Command "Get-PhysicalDisk | Select-Object FriendlyName, MediaType, OperationalStatus, HealthStatus | Format-Table -AutoSize"
+pause
+goto MENU
+
+:RUN_CTT
+cls
+echo Launching Chris Titus Windows Utility (Admin)...
+powershell -NoProfile -ExecutionPolicy Bypass -Command "irm 'https://christitus.com/win' | iex"
 pause
 goto MENU
 
